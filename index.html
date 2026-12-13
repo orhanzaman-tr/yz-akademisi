@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Yapay Zekâ Akademisi · Katılım</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Katılımcı telefonu: etkileşim yokken yalnızca logolar ve "sunumu ekrandan takip ediniz";
+   oylama sırası gelince soru kendiliğinden açılır. Büyük, başparmak dostu düğmeler. */
+:root{--nv:#0E2551;--tq:#13A09F;--tq2:#0E8584;--ink:#14213D;--mut:#5B6B82;--line:#DCE2EC;--soft:#EAF6F6;--bg:#F5F8FA;--amb:#E9A23B;--bad:#E5534B;--ok:#2E9E5B}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+header{background:#fff;color:var(--nv);padding:16px 14px 14px;text-align:center;border-bottom:1px solid var(--line)}
+.logolar{display:flex;align-items:center;justify-content:center;gap:12px}
+.logolar img{height:60px}
+.logolar i{width:1px;height:40px;background:var(--line)}
+header h1{font:800 17px/1.25 Montserrat;margin:12px 0 0;letter-spacing:.01em}
+header h1 small{display:block;font:500 13px Inter;color:var(--mut);margin-top:2px}
+main{flex:1;padding:18px 16px 24px;max-width:560px;width:100%;margin:0 auto;display:flex;flex-direction:column}
+.bekle{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 10px;animation:gel .6s both}
+.ekran{width:120px;height:84px;border:5px solid var(--nv);border-radius:12px;position:relative;margin-bottom:26px}
+.ekran::after{content:"";position:absolute;left:50%;bottom:-20px;width:46px;height:8px;border-radius:4px;background:var(--nv);transform:translateX(-50%)}
+.ekran i{position:absolute;inset:12px;border-radius:4px;background:linear-gradient(90deg,var(--soft),#CFEDEC,var(--soft));background-size:200% 100%;animation:akar 2.4s linear infinite}
+@keyframes akar{to{background-position:-200% 0}}
+.bekle h2{font:800 24px/1.3 Montserrat;color:var(--nv);margin:0}
+.bekle p{color:var(--mut);margin:10px 0 0;font-size:16px}
+.nokta{display:inline-flex;gap:6px;margin-top:18px}.nokta b{width:9px;height:9px;border-radius:50%;background:var(--tq);animation:zip 1.2s infinite}.nokta b:nth-child(2){animation-delay:.15s}.nokta b:nth-child(3){animation-delay:.3s}
+@keyframes zip{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-6px);opacity:1}}
+@keyframes gel{from{opacity:0;transform:translateY(10px)}}
+.kart{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 6px 18px rgba(14,37,81,.05);animation:gel .5s both}
+.et{font:700 12px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--tq)}
+.kart h2{font:800 21px/1.25 Montserrat;color:var(--nv);margin:6px 0 4px}
+.sec{display:grid;gap:10px;margin-top:12px}
+.sec button{font:600 17px Inter;text-align:left;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:14px 16px;cursor:pointer;min-height:52px}
+.sec button[aria-pressed=true]{border-color:var(--tq);background:var(--soft);color:var(--tq2)}
+input{width:100%;font:inherit;font-size:18px;border:2px solid var(--line);border-radius:12px;padding:13px;margin-top:12px;background:#fff;color:var(--ink)}
+input:focus,button:focus-visible{outline:3px solid var(--amb);outline-offset:1px}
+.gonder{width:100%;font:700 17px Inter;border:0;border-radius:12px;padding:14px;margin-top:10px;background:var(--tq);color:#fff;cursor:pointer;min-height:52px}
+.tamam{color:var(--ok);font-weight:600;margin-top:12px;font-size:15px}
+.ekranbak{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:14px;margin-top:14px}
+.ekranbak i{width:10px;height:10px;border-radius:50%;background:var(--tq);animation:nb 1.8s infinite;flex:none}
+@keyframes nb{0%{box-shadow:0 0 0 0 rgba(19,160,159,.5)}70%{box-shadow:0 0 0 9px rgba(19,160,159,0)}}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:14px 14px 20px}
+footer a{color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logolar"><img src="logolar/aydin-mem.png" alt="Aydın İl Millî Eğitim Müdürlüğü"><i></i><img src="logolar/arge.png" alt="ARGE"><i></i><img src="logolar/yenilikci.png" alt="Aydın Yenilikçi Öğrenme Toplulukları"></div>
+  <h1>Öğretmenler İçin Yapay Zekâ Akademisi<small id="ustAlt"></small></h1>
+</header>
+<main id="ana"></main>
+<footer><span id="alt">Yanıtlarınız isimsizdir.</span> · <a href="kumanda.html">Eğitmen girişi</a></footer>
+<script src="lib/firebase-app-compat.js"></script>
+<script src="lib/firebase-auth-compat.js"></script>
+<script src="lib/firebase-database-compat.js"></script>
+<script src="ayarlar.js"></script>
+<script src="slaytlar.js"></script>
+<script src="ortak.js"></script>
+<script>
+(function(){
+const A=window.AYAR,S=window.SLAYTLAR,E=window.ETK,{esc,uygunMu}=window.Yardim;
+const $=id=>document.getElementById(id), ana=$("ana");
+$("ustAlt").textContent=A.tarih;
+const yer=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem("yz_c_"+Canli.oturum+"_"+k)||"null");localStorage.setItem("yz_c_"+Canli.oturum+"_"+k,JSON.stringify(v))}catch(e){return null}};
+Canli.katil();
+
+function form(etk){
+  const d=E[etk],w=document.createElement("div"),onceki=yer(etk);
+  const tamam=(m)=>{let t=w.querySelector(".tamam");if(!t){t=document.createElement("div");t.className="tamam";w.appendChild(t)}t.textContent=m||"✓ Yanıtınız alındı. Sonuçlar ekranda."};
+  if(d.tur==="oylama"){
+    w.innerHTML='<div class="sec">'+d.secenekler.map((s,i)=>`<button data-i="${i}" aria-pressed="${onceki===i}">${esc(s)}</button>`).join("")+"</div>";
+    w.querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;w.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));Canli.cevapYaz(etk,i);yer(etk,i);tamam("✓ Oyunuz alındı. İsterseniz değiştirebilirsiniz.")});
+    if(onceki!==null)tamam("✓ Oyunuz alındı. İsterseniz değiştirebilirsiniz.");
+  }else if(d.tur==="bulut"){
+    w.innerHTML=`<input maxlength="24" autocomplete="off" placeholder="${esc(d.ipucu)}" value="${esc(onceki||"")}"><button class="gonder">Gönder</button>`;
+    const inp=w.querySelector("input"),g=()=>{const v=inp.value.trim().split(/\s+/).slice(0,2).join(" ");if(!v)return;if(!uygunMu(v)){tamam("Bu kelime gönderilemiyor; başka bir kelime deneyin.");return}Canli.cevapYaz(etk,v);yer(etk,v);inp.blur();tamam("✓ Kelimeniz buluta gitti. İsterseniz değiştirebilirsiniz.")};
+    w.querySelector("button").onclick=g;inp.onkeydown=e=>{if(e.key==="Enter")g()};
+  }
+  return w;
+}
+let son=null;
+function ciz(i){
+  const m=S[i]||S[0], anahtar=m.etk||"bekle";
+  if(son===anahtar)return; son=anahtar;
+  if(m.etk){
+    const k=document.createElement("div");k.className="kart";
+    k.innerHTML=`<div class="et">Oylama</div><h2>${esc(E[m.etk].soru)}</h2>`;
+    k.appendChild(form(m.etk));
+    k.insertAdjacentHTML("beforeend",'<div class="ekranbak"><i></i>Sonuçlar paylaşılan ekranda canlı görünüyor.</div>');
+    ana.innerHTML="";ana.appendChild(k);
+  }else{
+    ana.innerHTML='<div class="bekle"><div class="ekran"><i></i></div><h2>Lütfen sunumu ekrandan takip ediniz.</h2><p>Oylama sırası geldiğinde soru burada kendiliğinden açılacak.</p><div class="nokta"><b></b><b></b><b></b></div></div>';
+  }
+}
+Canli.durumDinle(d=>ciz(+d.i||0));
+ciz(0);
+if(Canli.deneme)$("alt").textContent="Deneme modu · Yanıtlarınız isimsizdir.";
+})();
+</script>
+</body>
+</html>

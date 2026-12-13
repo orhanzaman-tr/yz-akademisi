@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Öğretmenler İçin Yapay Zekâ Akademisi · Sunum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sakin, somut, meslektaşa konuşan; öğretmenlere çevrim içi eğitim.
+   IDEA: her slayt bir sahne; tık ilerledikçe şema kendi kendine akar.
+   PICTURE: lamba akış şeması, token parçaları, bağlam evi, istemden yanıta akış, Kardan Adam Usta, ortak ekran.
+   COLOUR and TYPE: lacivert #0E2551 + turkuaz #13A09F, vurgu amber; Montserrat başlık, Inter metin, JetBrains Mono istem ve token.
+   LAYOUT: 1600×900 sahne, ekrana ölçeklenir; üstte etiket+başlık, gövdede tek sahne, altta 6 duraklı çizgi. */
+:root{--nv:#0E2551;--nv2:#1B3A78;--tq:#13A09F;--tq2:#0E8584;--ink:#14213D;--mut:#5B6B82;--line:#DCE2EC;--soft:#EAF6F6;--bg:#F5F8FA;--amb:#E9A23B;--bad:#E5534B;--ok:#2E9E5B;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#E3E9EF;font-family:Inter,system-ui,sans-serif;color:var(--ink)}
+#sahne{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--k,1));background:#fff;overflow:hidden;box-shadow:0 10px 40px rgba(14,37,81,.15)}
+.s{position:absolute;inset:0;padding:52px 84px 120px;opacity:0;visibility:hidden;transition:opacity .55s ease,visibility .55s}
+.s.akt{opacity:1;visibility:visible}
+.sb .et{font:700 17px/1 Inter;letter-spacing:.18em;text-transform:uppercase;color:var(--tq)}
+.sb h2{font:800 52px/1.1 Montserrat,sans-serif;margin:12px 0 0;color:var(--nv);text-wrap:balance;max-width:1440px}
+.sb .alt{font-size:23px;color:var(--mut);margin-top:10px;max-width:1440px}
+.gv{position:absolute;left:84px;right:84px;top:205px;bottom:118px}
+[data-a]{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
+[data-a].on{opacity:1;transform:none}
+svg [data-a]{transform:none}
+.panel{background:var(--nv);color:#fff;border-radius:16px;padding:20px 28px;font-size:27px;line-height:1.35}
+.panel small{display:block;font:700 14px Inter;letter-spacing:.16em;text-transform:uppercase;color:#7FE0DE;margin-bottom:6px}
+.panel b{color:#7FE0DE}
+.kart{background:#fff;border:1px solid var(--line);border-left:6px solid var(--tq);border-radius:14px;padding:18px 22px;box-shadow:0 6px 18px rgba(14,37,81,.05)}
+.kart b{display:block;font:700 24px/1.2 Montserrat;color:var(--nv)}
+.kart span{display:block;color:var(--mut);font-size:19px;margin-top:6px;line-height:1.35}
+.kod{font:500 22px/1.5 var(--mono);background:#0F1B33;color:#E6EDF7;border-radius:14px;padding:18px 22px;white-space:pre-wrap}
+.kod .y{color:#7FE0DE}.kod .a{color:#F6C76B}
+/* alt şerit */
+#serit{position:absolute;left:0;right:0;bottom:0;height:86px;display:grid;grid-template-columns:340px 1fr 300px;align-items:center;padding:0 36px;border-top:1px solid var(--line);background:#fff;z-index:5}
+#serit .sol{font-size:14px;color:var(--mut);line-height:1.35}
+#serit .sol b{color:var(--nv);font-weight:700}
+#cizgi{display:flex;align-items:center;justify-content:center}
+#cizgi .d{display:flex;flex-direction:column;align-items:center;gap:6px;width:142px;position:relative}
+#cizgi .d::before{content:"";position:absolute;top:9px;left:-50%;width:100%;height:3px;background:var(--line);z-index:0}
+#cizgi .d:first-child::before{display:none}
+#cizgi .d.gecti::before,#cizgi .d.simdi::before{background:var(--tq)}
+#cizgi i{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--line);z-index:1;transition:.4s}
+#cizgi .gecti i{background:var(--tq);border-color:var(--tq)}
+#cizgi .simdi i{background:var(--nv);border-color:var(--nv);box-shadow:0 0 0 6px rgba(19,160,159,.25)}
+#cizgi span{font-size:13px;color:var(--mut);white-space:nowrap}
+#cizgi .simdi span{color:var(--nv);font-weight:700}
+#serit .sag{display:flex;justify-content:flex-end;align-items:center;gap:14px;font-size:14px;color:var(--mut)}
+#serit .sag b{font:700 16px Montserrat;color:var(--nv)}
+.kisi{display:inline-flex;align-items:center;gap:6px;background:var(--soft);color:var(--tq2);padding:5px 12px;border-radius:99px;font-weight:700}
+.kisi::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--tq);animation:nabiz 1.8s infinite}
+@keyframes nabiz{0%{box-shadow:0 0 0 0 rgba(19,160,159,.55)}70%{box-shadow:0 0 0 8px rgba(19,160,159,0)}}
+/* küçük karekod */
+.mini{position:absolute;right:84px;top:40px;display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px 10px 10px;font-size:15px;color:var(--mut);line-height:1.3;z-index:3}
+.mini .qr{width:96px;height:96px}
+.mini b{display:block;color:var(--nv);font:700 18px Montserrat}
+.qr img,.qr canvas{width:100%!important;height:100%!important;image-rendering:pixelated}
+/* oylama */
+.oy{display:grid;gap:15px}
+.oy .r{display:grid;grid-template-columns:420px 1fr 120px;gap:18px;align-items:center;font-size:25px}
+.oy .tr{height:44px;background:var(--bg);border-radius:10px;overflow:hidden}
+.oy .f{height:100%;width:0;background:linear-gradient(90deg,var(--tq2),var(--tq));border-radius:10px;transition:width 1.8s cubic-bezier(.2,.7,.2,1)}
+.oy .r:nth-child(even) .f{background:linear-gradient(90deg,var(--nv2),var(--nv))}
+.oy .v{font:800 28px Montserrat;color:var(--nv);text-align:right}
+.oy .v small{font:500 16px Inter;color:var(--mut);display:block}
+.yanit{font-size:18px;color:var(--mut);margin-top:14px}
+/* kelime bulutu */
+.bulut{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;align-content:center;gap:10px 26px;height:100%;padding:10px 40px}
+.bulut span{font-family:Montserrat;font-weight:800;line-height:1;transition:font-size 1.2s ease,opacity .8s;animation:bel .8s both}
+.bulut span:nth-child(3n){color:var(--tq)}.bulut span:nth-child(3n+1){color:var(--nv)}.bulut span:nth-child(3n+2){color:#4A7FB0}
+@keyframes bel{from{opacity:0;transform:scale(.6)}}
+.bos{color:var(--mut);font-size:24px;text-align:center;margin:auto}
+/* bölüm kapağı */
+.kapakA{display:grid;grid-template-columns:1fr 540px;gap:60px;align-items:center;height:100%}
+.kapakA .no{width:150px;height:150px;border-radius:50%;background:var(--tq);color:#fff;display:grid;place-items:center;font:800 72px Montserrat;margin-bottom:26px;animation:pop .7s both}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+.kapakA h3{font:800 80px/1.05 Montserrat;color:var(--nv);margin:0}
+.kapakA p{font-size:26px;color:var(--mut);margin:18px 0 0}
+.kapakA .ank{display:inline-block;margin-top:22px;background:var(--soft);color:var(--tq2);border-radius:10px;padding:10px 16px;font-size:21px;font-weight:600}
+.yol{display:grid;gap:10px}
+.yol div{display:flex;gap:14px;align-items:center;padding:14px 18px;border-radius:12px;background:var(--bg);color:var(--mut);font-size:22px}
+.yol b{width:34px;height:34px;border-radius:50%;background:var(--line);display:grid;place-items:center;font:700 16px Montserrat;color:var(--mut);flex:none}
+.yol .bitti b{background:var(--tq);color:#fff}
+.yol .simdi{background:var(--nv);color:#fff;font-weight:700}.yol .simdi b{background:var(--tq);color:#fff}
+
+/* ===== kapak ===== */
+#kapak{padding:0}
+.logoBant{position:absolute;left:0;right:0;top:0;height:150px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:56px}
+.logoBant img{height:118px}
+.logoBant img.gen{height:118px}
+.logoBant i{width:2px;height:84px;background:var(--line)}
+#kapak .ag{position:absolute;left:930px;top:250px;width:200px;height:420px;opacity:.6}
+#kapak .baslik{position:absolute;left:84px;top:218px;width:860px}
+#kapak .baslik .et{font:700 18px Inter;letter-spacing:.2em;text-transform:uppercase;color:var(--tq)}
+#kapak h1{font:800 88px/1.02 Montserrat;color:var(--nv);margin:14px 0 0}
+#kapak h1 em{font-style:normal;color:var(--tq)}
+#kapak .alt1{font-size:28px;color:var(--ink);margin-top:22px;font-weight:600;line-height:1.3}
+#kapak .alt2{font:500 22px var(--mono);color:var(--mut);margin-top:16px}
+#kapak .sunan{display:flex;align-items:center;gap:18px;margin-top:34px;padding-top:24px;border-top:2px solid var(--line)}
+#kapak .sunan img{height:80px}
+#kapak .sunan b{display:block;font:800 28px Montserrat;color:var(--nv)}
+#kapak .sunan span{font-size:19px;color:var(--mut)}
+#kapak .katil{position:absolute;right:84px;top:214px;width:420px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px;text-align:center;box-shadow:0 14px 40px rgba(14,37,81,.10)}
+#kapak .katil .qr{width:300px;height:300px;margin:10px auto 12px}
+#kapak .katil b{font:800 28px Montserrat;color:var(--nv);display:block}
+#kapak .katil .url{font-size:15px;color:var(--mut);word-break:break-all;margin-top:4px}
+#kapak .katil .kisi{margin-top:12px;font-size:18px}
+#kapak .katil small{display:block;color:var(--mut);font-size:16px;margin-top:8px}
+.agc{stroke:var(--tq);stroke-width:2;opacity:.35}
+.agn{fill:#fff;stroke:var(--tq);stroke-width:3}
+.agp{fill:var(--tq)}
+
+/* ===== annem ===== */
+#annemBulut{position:absolute;inset:0;border:1px solid var(--line);border-radius:18px;transition:opacity .7s}
+#annem.sec #annemBulut{opacity:0;pointer-events:none}
+.secS{position:absolute;inset:0;opacity:0;transition:opacity .8s .3s}
+#annem.sec .secS{opacity:1}
+.secCiz{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.baglamYol{fill:none;stroke:var(--amb);stroke-width:3;stroke-dasharray:10 10;opacity:0;transition:opacity .6s}
+.baglamYol.on{opacity:1;animation:akan 1s linear infinite}
+@keyframes akan{to{stroke-dashoffset:-40}}
+.cumleS{position:absolute;left:40px;top:250px;font:800 52px Montserrat;color:var(--nv)}
+.cumleS u{text-decoration:none;color:var(--tq);border-bottom:5px dotted var(--tq)}
+.resim{position:absolute;left:250px;width:120px;height:120px;opacity:0;transform:scale(.6);transition:opacity .7s,transform .7s}
+.resim.on{opacity:1;transform:none}
+.resim.yuz{top:40px}.resim.hed{top:400px}
+.secList{position:absolute;left:800px;right:0;top:10px;display:grid;gap:8px}
+.secList .r{display:grid;grid-template-columns:230px 1fr 70px;gap:14px;align-items:center;font:700 26px Montserrat;color:var(--nv);transition:opacity .6s,transform .6s;transform-origin:left center}
+.secList .tr{height:30px;background:var(--bg);border-radius:8px;overflow:hidden}
+.secList .f{height:100%;width:0;background:linear-gradient(90deg,var(--tq2),var(--tq));transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+.secList .v{font:600 20px var(--mono);text-align:right}
+#secList.odak .r{opacity:.28}
+#secList.odak .r.sec{opacity:1}
+#secList .r.sec span:first-child{color:#C97E14}
+#secList .r.sec .f{background:linear-gradient(90deg,#C97E14,var(--amb))}
+.baglamMesaj{position:absolute;left:800px;right:0;bottom:0;font-size:24px}
+/* ===== lamba ===== */
+#lamba svg{width:100%;height:100%;overflow:visible}
+.fk rect,.fk polygon{fill:#fff;stroke:var(--nv);stroke-width:3}
+.fk.bas rect{fill:var(--nv)}
+.fk.bas text{fill:#fff}
+.fk.son rect{fill:#E3F5EA;stroke:var(--ok)}
+.fk.son text{fill:var(--ok)}
+.fk polygon{fill:var(--soft);stroke:var(--tq)}
+.fk text{font:700 24px Montserrat;fill:var(--nv);text-anchor:middle;dominant-baseline:middle}
+.fok{fill:none;stroke:var(--tq);stroke-width:4;marker-end:url(#uc)}
+.fet{font:700 20px Inter;fill:var(--tq2)}
+.fet.h{fill:var(--bad)}
+.fg{opacity:0;transition:opacity .6s}
+.fg.on{opacity:1}
+.ampul{transition:fill 1s,filter 1s}
+#lamba.yan .ampul{fill:#FFD54A;filter:drop-shadow(0 0 22px #FFD54A)}
+.tanim{position:absolute;right:0;top:-150px;width:520px;font-size:21px}
+
+/* ===== örnekler ===== */
+.ornek5{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.ornek5 .kart{animation:yuk .7s both;min-height:190px}
+.ornek5 .kart:nth-child(2){animation-delay:.12s}.ornek5 .kart:nth-child(3){animation-delay:.24s}.ornek5 .kart:nth-child(4){animation-delay:.36s}.ornek5 .kart:nth-child(5){animation-delay:.48s}
+.ornek5 .kart .adim{font:500 16px var(--mono);color:var(--tq2);margin-top:10px;line-height:1.5}
+@keyframes yuk{from{opacity:0;transform:translateY(20px)}}
+.karsi{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:28px}
+.karsi>div{border-radius:16px;padding:20px 26px}
+.karsi .k1{background:var(--bg);border:2px solid var(--line)}
+.karsi .k2{background:var(--soft);border:2px solid var(--tq)}
+.karsi h4{margin:0 0 8px;font:800 26px Montserrat;color:var(--nv)}
+.karsi p{margin:0;font-size:21px;color:var(--ink);line-height:1.4}
+.karsi .kod{font-size:19px;margin-top:10px;padding:12px 16px}
+
+/* ===== istem ===== */
+.istem2{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.istem2 h4{margin:0 0 10px;font:700 20px Inter;letter-spacing:.14em;text-transform:uppercase}
+.istem2 .z h4{color:var(--bad)}.istem2 .g h4{color:var(--ok)}
+.istem2 .kod{min-height:250px}
+.istem2 .sonuc{font-size:20px;color:var(--mut);margin-top:10px}
+.parca4{display:flex;gap:14px;margin-top:26px;align-items:center;font:800 26px Montserrat;color:var(--nv)}
+.parca4 span{padding:12px 22px;border-radius:12px;background:var(--soft);border:2px solid var(--tq)}
+.parca4 em{font-style:normal;color:var(--tq)}
+
+/* ===== token ===== */
+.tsatir{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:96px}
+.tsatir .tk{font:600 38px var(--mono);padding:8px 2px;border-radius:10px;transition:padding .6s,background .6s,margin .6s;color:var(--nv)}
+.tsatir.bol .tk{padding:8px 12px;margin:0 2px}
+.tsatir.bol .tk:nth-child(5n+1){background:#D7F0EF}.tsatir.bol .tk:nth-child(5n+2){background:#DCE5F5}.tsatir.bol .tk:nth-child(5n+3){background:#FBEBCF}.tsatir.bol .tk:nth-child(5n+4){background:#F6DADA}.tsatir.bol .tk:nth-child(5n){background:#E5DDF2}
+.tsatir .tk{gap:0}
+.tsatirK{display:flex;align-items:center;gap:20px;margin-bottom:8px}
+.tsatirK .dil{font:700 18px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);width:120px}
+.sayac{font:800 30px Montserrat;color:var(--tq);opacity:0;transition:opacity .6s .6s}
+.bol+.sayac,.on .sayac{opacity:1}
+.tokbilgi{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px}
+
+/* ===== pencere (ev) ===== */
+.evS{display:grid;grid-template-columns:760px 1fr;gap:44px;height:100%}
+.ev{position:relative;height:100%}
+.ev .cati{position:absolute;left:0;right:0;top:0;height:120px;background:var(--nv);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.ev .cati b{position:absolute;left:0;right:0;top:66px;text-align:center;color:#fff;font:700 20px Montserrat}
+.ev .govde{position:absolute;left:30px;right:30px;top:120px;bottom:0;border:5px solid var(--nv);border-top:0;background:#FBFCFE;border-radius:0 0 10px 10px;padding:18px 18px 18px 80px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:9px;overflow:hidden}
+.ev .kapi{position:absolute;left:-6px;bottom:0;width:64px;height:120px;background:#fff;border:5px solid var(--nv);border-radius:32px 32px 0 0;z-index:2}
+.ev .kapi::after{content:"çıkış";position:absolute;left:0;right:0;top:-34px;text-align:center;font:700 16px Inter;color:var(--bad)}
+.tt{font:600 21px var(--mono);padding:7px 11px;border-radius:8px;background:#DCE5F5;color:var(--nv);animation:tg .45s both;transition:transform 1s,opacity 1s}
+.tt.y{background:#D7F0EF;color:var(--tq2)}
+.tt.k{background:#FBEBCF;color:#8A5A0B;font-weight:700}
+.tt.git{transform:translate(-60px,240px) scale(.4);opacity:0}
+.tt.sik{transform:scale(.2);opacity:0}
+.tt.ozet{background:#E5DDF2;color:#4B3A78;font-weight:700;border:2px dashed #8E7BC0}
+@keyframes tg{from{opacity:0;transform:scale(.4)}}
+.doluluk{position:absolute;left:0;right:0;top:92px;text-align:center;font:700 17px var(--mono);color:#7FE0DE;z-index:2}
+.oneri{display:grid;gap:16px;align-content:start}
+
+/* ===== akış ===== */
+#akis svg{width:100%;height:100%;overflow:visible}
+.kn rect{fill:#fff;stroke:var(--line);stroke-width:3;rx:14}
+.kn text{font:700 22px Montserrat;fill:var(--nv);dominant-baseline:middle}
+.kn .alt{font:500 16px Inter;fill:var(--mut)}
+.kn.on rect{stroke:var(--tq);fill:var(--soft)}
+.kn.ist rect{fill:var(--nv);stroke:var(--nv)}.kn.ist text{fill:#fff}.kn.ist .alt{fill:#BFD0EA}
+.yolA{fill:none;stroke:var(--line);stroke-width:4;stroke-dasharray:8 8;transition:stroke .6s}
+.yolA.on{stroke:var(--tq)}
+.pc{fill:var(--tq)}
+.bagK > rect{fill:#fff;stroke:var(--nv);stroke-width:4}
+.modelK circle{fill:var(--nv)}
+.modelK text{fill:#fff;font:800 22px Montserrat;text-anchor:middle;dominant-baseline:middle}
+.yanitK rect{fill:#fff;stroke:var(--ok);stroke-width:4}
+#yanitYazi{font:500 18px var(--mono);color:var(--ink);line-height:1.45;padding:14px 16px;height:100%;overflow:hidden}
+#yanitYazi i{display:inline-block;width:10px;height:20px;background:var(--tq);vertical-align:-3px;animation:yan 1s steps(2) infinite}
+@keyframes yan{50%{opacity:0}}
+
+/* ===== üretim ===== */
+.uret{display:grid;grid-template-columns:1fr 600px;gap:50px;height:100%}
+.uret .cm{font:700 46px/1.35 Montserrat;color:var(--nv)}
+.uret .cm span{color:var(--tq);animation:bel .6s both}
+.uret .cm i{display:inline-block;width:5px;height:46px;background:var(--tq);vertical-align:-6px;margin-left:6px;animation:yan 1s steps(2) infinite}
+.aday{display:grid;gap:12px;align-content:start}
+.aday h4{margin:0 0 6px;font:700 18px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.aday .r{display:grid;grid-template-columns:170px 1fr 80px;gap:14px;align-items:center;font:700 24px Montserrat;color:var(--nv);transition:opacity .5s}
+.aday .tr{height:34px;background:var(--bg);border-radius:8px;overflow:hidden}
+.aday .f{height:100%;width:0;background:#9DB0CC;transition:width 1.3s cubic-bezier(.2,.7,.2,1)}
+.aday .r.sec .f{background:linear-gradient(90deg,#C97E14,var(--amb))}
+.aday .v{font:600 20px var(--mono);text-align:right}
+.uyar{margin-top:26px}
+
+/* ===== neler ===== */
+.neler{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.neler .kart{animation:yuk .7s both;min-height:150px}
+.neler .kart i{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--soft);color:var(--tq2);font:800 20px Montserrat;font-style:normal;margin-bottom:10px}
+.neler .kart:nth-child(n+5){border-left-color:var(--nv)}
+.neler .kart:nth-child(2){animation-delay:.08s}.neler .kart:nth-child(3){animation-delay:.16s}.neler .kart:nth-child(4){animation-delay:.24s}.neler .kart:nth-child(5){animation-delay:.32s}.neler .kart:nth-child(6){animation-delay:.4s}.neler .kart:nth-child(7){animation-delay:.48s}.neler .kart:nth-child(8){animation-delay:.56s}
+
+/* ===== ücret ===== */
+.plan2{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.plan2>div{border-radius:18px;padding:24px 30px;border:2px solid var(--line);background:#fff}
+.plan2 .ucretli{border-color:var(--tq);background:var(--soft)}
+.plan2 h4{margin:0;font:800 32px Montserrat;color:var(--nv);display:flex;justify-content:space-between;align-items:baseline}
+.plan2 h4 small{font:700 22px var(--mono);color:var(--tq2)}
+.plan2 ul{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:12px}
+.plan2 li{font-size:21px;line-height:1.35;padding-left:30px;position:relative}
+.plan2 li::before{content:"";position:absolute;left:4px;top:9px;width:12px;height:12px;border-radius:50%;background:var(--tq)}
+.plan2 .ucretsiz li::before{background:#9DB0CC}
+.dipnot{font-size:15px;color:var(--mut);margin-top:16px}
+
+/* ===== ajan (kardan adam) ===== */
+#ajan .karS{position:absolute;inset:0;border-radius:20px;overflow:hidden;background:linear-gradient(#DDEBF6,#F4F8FC 60%)}
+#ajan svg{position:absolute;inset:0;width:100%;height:100%}
+.kar{fill:#fff;stroke:#B9C9DA;stroke-width:3}
+.kartane{position:absolute;top:-20px;color:#fff;font-size:22px;animation:yag linear infinite;text-shadow:0 0 2px #9fb6cc;pointer-events:none}
+@keyframes yag{to{transform:translate(40px,640px)}}
+.gorevK{position:absolute;left:300px;top:22px;width:740px}
+.planK{position:absolute;left:300px;top:124px;width:740px;background:#fff;border-radius:14px;border:2px solid var(--nv);padding:10px 18px;font-size:20px;line-height:1.5;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.planK b{font:800 17px Montserrat;color:var(--tq2);letter-spacing:.1em;text-transform:uppercase}
+.planK span{white-space:nowrap}
+.yard{transition:transform 1.6s cubic-bezier(.4,0,.2,1)}
+.etiket{font:700 18px Inter;fill:var(--nv);text-anchor:middle}
+.arac{font:600 16px var(--mono);fill:var(--tq2);text-anchor:middle}
+.tik{font:800 30px Montserrat;fill:var(--ok);opacity:0;transition:opacity .5s}
+.tik.on{opacity:1}
+.zincirA{position:absolute;left:24px;right:24px;bottom:18px;display:flex;gap:12px}
+.zincirA div{flex:1;text-align:center;padding:10px 6px;border-radius:12px;background:rgba(255,255,255,.85);border:2px solid var(--line);font:700 19px Montserrat;color:var(--mut);transition:.5s}
+.zincirA div.on{border-color:var(--tq);color:var(--nv);background:#fff}
+.zincirA div.su{background:var(--nv);color:#fff;border-color:var(--nv)}
+.rapor{position:absolute;right:30px;top:22px;width:330px}
+
+/* ===== zamanlı ===== */
+.hafta{position:relative;height:420px;margin-top:10px}
+.hafta .gunler{display:grid;grid-template-columns:repeat(5,1fr);height:100%;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.hafta .gunler>div{border-right:1px solid var(--line);position:relative}
+.hafta .gunler>div:last-child{border-right:0}
+.hafta .gunler h5{margin:0;padding:12px;font:800 22px Montserrat;color:var(--nv);border-bottom:1px solid var(--line);background:var(--bg)}
+.gk{position:absolute;left:10px;right:10px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:17px;line-height:1.3;transition:.5s}
+.gk b{display:block;font:700 15px var(--mono);color:var(--mut)}
+.gk.calisti{border-color:var(--tq);background:var(--soft)}
+.gk.calisti b{color:var(--tq2)}
+.gk.calisti::after{content:"çalıştı ✓";position:absolute;right:10px;top:9px;font:700 13px Inter;color:var(--ok)}
+.simdiC{position:absolute;top:0;bottom:0;width:3px;background:var(--bad);left:0;z-index:2;box-shadow:0 0 0 4px rgba(229,83,75,.15)}
+.simdiC::before{content:"saat";position:absolute;top:-26px;left:-16px;font:700 14px Inter;color:var(--bad)}
+
+/* ===== ortak ekran ===== */
+#ortak svg{width:100%;height:100%;overflow:visible}
+.cih rect{fill:#fff;stroke:var(--line);stroke-width:4;transition:.6s}
+.cih.on rect{stroke:var(--nv)}
+.cih text{font:700 22px Montserrat;fill:var(--mut);text-anchor:middle;transition:.6s}
+.cih.on text{fill:var(--nv)}
+.cih .alt{font:500 17px Inter}
+.bulutS path{fill:var(--soft);stroke:var(--tq);stroke-width:4}
+.bulutS text{font:800 24px Montserrat;fill:var(--tq2);text-anchor:middle}
+.canliSay{position:absolute;right:0;top:-120px}
+
+/* ===== chrome ===== */
+.chr{display:grid;grid-template-columns:820px 1fr;gap:40px;height:100%}
+.tarayici{border:2px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;position:relative;box-shadow:0 14px 40px rgba(14,37,81,.08)}
+.tarayici .bar{height:52px;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 16px}
+.tarayici .bar i{width:13px;height:13px;border-radius:50%;background:#D2D9E3}
+.tarayici .adres{flex:1;height:32px;border-radius:99px;background:#fff;border:1px solid var(--line);font:500 15px var(--mono);color:var(--mut);display:flex;align-items:center;padding:0 14px;margin-left:10px}
+.tarayici .ek{width:32px;height:32px;border-radius:8px;background:var(--tq);color:#fff;display:grid;place-items:center;font:800 15px Montserrat}
+.tarayici .ic{padding:26px 34px}
+.tarayici h5{margin:0 0 16px;font:800 24px Montserrat;color:var(--nv)}
+.alanF{margin-bottom:14px}
+.alanF label{display:block;font:600 15px Inter;color:var(--mut);margin-bottom:5px}
+.alanF div{height:44px;border:2px solid var(--line);border-radius:10px;padding:8px 12px;font:500 19px Inter;color:var(--ink);transition:border-color .3s}
+.alanF div.od{border-color:var(--tq)}
+.btnF{display:inline-block;background:var(--tq);color:#fff;border-radius:10px;padding:10px 22px;font:700 18px Inter;margin-top:4px}
+.imlec{position:absolute;width:26px;height:26px;left:400px;top:300px;transition:left .9s cubic-bezier(.4,0,.2,1),top .9s cubic-bezier(.4,0,.2,1);z-index:5}
+.imlec svg{width:100%;height:100%}
+.ajanD{position:absolute;right:16px;bottom:16px;background:var(--nv);color:#fff;border-radius:12px;padding:10px 14px;font:600 16px Inter;max-width:330px}
+.ajanD b{color:#7FE0DE}
+
+/* ===== yol ===== */
+#yol svg{width:100%;height:100%;overflow:visible}
+.karmasik{fill:none;stroke:var(--bad);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;transition:stroke .8s,opacity .8s}
+#yol.sade .karmasik{stroke:#C8D0DB;opacity:.6}
+.sadeY{fill:none;stroke:var(--ok);stroke-width:9;stroke-linecap:round}
+.yama{font:700 19px Inter;fill:var(--bad)}
+.istemK{position:absolute;left:330px;top:-14px;width:760px}
+
+/* ===== 4D ===== */
+.d4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.d4 .kart{border-left:0;border-top:6px solid var(--tq);min-height:200px}
+.d4 .kart:nth-child(even){border-top-color:var(--nv)}
+.d4 .harf{font:800 54px Montserrat;color:var(--tq);line-height:1}
+.d4 .kart:nth-child(even) .harf{color:var(--nv)}
+.d4 .kart span{font-size:18px}
+.d4 .kart q{display:block;margin-top:10px;font:500 17px/1.45 var(--mono);color:var(--ink);quotes:none}
+.birlesik{margin-top:22px;font-size:19px}
+
+/* ===== teşekkür ===== */
+#tesekkur{padding:0}
+#tesekkur .ic{position:absolute;left:84px;right:84px;top:250px;display:grid;grid-template-columns:1fr 380px;gap:60px;align-items:center}
+#tesekkur h2{font:800 110px/1 Montserrat;color:var(--nv);margin:0}
+#tesekkur p{font-size:24px;color:var(--mut);margin:20px 0 0;line-height:1.45}
+#tesekkur .beyan{margin-top:26px;font-size:18px;background:var(--bg);border-left:6px solid var(--amb);border-radius:10px;padding:14px 18px;color:var(--ink)}
+#tesekkur .qr{width:300px;height:300px;margin:0 auto}
+
+/* büyük karekod katmanı */
+#buyukQR{position:fixed;inset:0;background:rgba(14,37,81,.92);display:none;place-items:center;z-index:50;color:#fff;text-align:center;font:700 30px Montserrat}
+#buyukQR.on{display:grid}
+#buyukQR .qr{width:520px;height:520px;background:#fff;padding:20px;border-radius:20px;margin:20px auto}
+/* giriş */
+#giris{position:fixed;right:16px;bottom:16px;z-index:60;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.15);font-size:14px;width:290px;display:none}
+#giris.on{display:block}
+#giris input{width:100%;padding:9px;margin:4px 0;border:1px solid var(--line);border-radius:8px;font:inherit}
+#giris button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:9px 14px;background:var(--tq);color:#fff;cursor:pointer}
+#giris .ikinci{background:var(--bg);color:var(--ink)}
+#durumYazi{position:fixed;left:10px;bottom:8px;font-size:12px;color:#6c7a8e;z-index:40}
+
+/* ===== bölüm kapağı (yeni) ===== */
+.kapakB{display:grid;grid-template-columns:1fr 600px;gap:60px;align-items:start;height:100%;padding-top:10px}
+.kapakB .ust{display:flex;align-items:center;gap:22px;margin-bottom:22px}
+.kapakB .no{width:110px;height:110px;border-radius:50%;background:var(--tq);color:#fff;display:grid;place-items:center;font:800 56px Montserrat;animation:pop .7s both;flex:none}
+.kapakB .et{font:700 18px Inter;letter-spacing:.2em;text-transform:uppercase;color:var(--tq)}
+.kapakB h3{font:800 86px/1.04 Montserrat;color:var(--nv);margin:0;text-wrap:balance}
+.kapakB p{font-size:28px;color:var(--mut);margin:20px 0 0;max-width:720px}
+.kapakB .cip{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.kapakB .cip span{background:var(--soft);color:var(--tq2);border-radius:99px;padding:9px 18px;font-size:20px;font-weight:600;animation:yuk .6s both}
+.kapakB .cip span:nth-child(2){animation-delay:.1s}.kapakB .cip span:nth-child(3){animation-delay:.2s}.kapakB .cip span:nth-child(4){animation-delay:.3s}.kapakB .cip span:nth-child(5){animation-delay:.4s}
+.kapakB .resimK{height:560px;border-radius:28px;background:linear-gradient(160deg,var(--soft),#F5F8FA);display:grid;place-items:center;overflow:hidden}
+.kapakB .resimK svg{width:88%;height:88%}
+.ak{animation:akan 1.2s linear infinite}
+.yuzer{animation:yuzer 3s ease-in-out infinite}
+@keyframes yuzer{50%{transform:translateY(-10px)}}
+/* lamba + kişiler */
+.lambaGv{display:grid;grid-template-columns:1fr 420px;gap:34px}
+.lambaSema{min-height:0}
+.lambaSema svg{width:100%;height:100%}
+.kisiler{display:grid;gap:14px;align-content:start}
+.kisiK{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}
+.kisiK .foto{width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid var(--soft)}
+.kisiK small{display:block;margin-top:6px;font:500 13px Inter;color:var(--mut);border-top:1px solid var(--line);padding-top:5px}
+.kisiK b{display:block;font:800 22px Montserrat;color:var(--nv)}
+.kisiK em{display:block;font:600 15px var(--mono);color:var(--tq2);font-style:normal;margin:2px 0 4px}
+.kisiK span{font-size:18px;line-height:1.35;color:var(--ink);font-weight:600}
+/* token sorusu */
+.soruS{font-size:26px;color:var(--mut);margin-bottom:20px}
+.soruS b{color:var(--nv)}
+/* ev çiz */
+.evIki{display:grid;grid-template-columns:1fr 1.25fr;gap:30px;height:470px}
+.evYan{border:2px solid var(--line);border-radius:18px;padding:18px 22px;display:flex;flex-direction:column;background:#fff;min-height:0;overflow:hidden}
+.evYan.cok{border-color:var(--tq);background:var(--soft)}
+.evYan h4{margin:0 0 10px;font:700 18px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.evYan.cok h4{color:var(--tq2)}
+.istemC{font:500 19px var(--mono);background:#0F1B33;color:#E6EDF7;border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;gap:10px}
+.istemC i{font-style:normal;color:#F6C76B;white-space:nowrap}
+.istemler{display:grid;gap:8px}
+.evCiz{flex:1 1 0;min-height:0;max-height:215px;width:100%;margin:8px auto 0}
+.evNot{font:700 19px Montserrat;color:var(--nv);text-align:center}
+.evDip{margin-top:12px;font-size:18px;color:var(--mut)}
+.duman{animation:duman 2.4s ease-in infinite}.duman.d2{animation-delay:1.2s}
+@keyframes duman{0%{opacity:0;transform:translateY(10px)}40%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
+/* alanyazın + roller */
+.alanG{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.alanG .kart{animation:yuk .7s both;min-height:150px}
+.alanG .kart i{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--soft);color:var(--tq2);font:800 20px Montserrat;font-style:normal;margin-bottom:10px}
+.alanG .kart:nth-child(2){animation-delay:.1s}.alanG .kart:nth-child(3){animation-delay:.2s}.alanG .kart:nth-child(4){animation-delay:.3s}.alanG .kart:nth-child(5){animation-delay:.4s}.alanG .kart:nth-child(6){animation-delay:.5s}
+.kaynakN{margin-top:20px;font-size:16px;color:var(--mut);line-height:1.45;border-left:4px solid var(--line);padding-left:14px}
+.rol3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.rolK{border-radius:18px;padding:22px 24px;background:#fff;border:2px solid var(--tq)}
+.rolK:nth-child(2){border-color:var(--nv)}
+.rolK.uyarK{border-color:var(--bad);background:#FDF1F0}
+.rolNo{width:54px;height:54px;border-radius:50%;background:var(--tq);color:#fff;display:grid;place-items:center;font:800 26px Montserrat;margin-bottom:14px}
+.rolK:nth-child(2) .rolNo{background:var(--nv)}.rolK.uyarK .rolNo{background:var(--bad)}
+.rolK b{display:block;font:800 28px Montserrat;color:var(--nv)}
+.rolK span{display:block;font-size:20px;line-height:1.4;margin-top:10px;min-height:56px}
+.pay{display:flex;align-items:center;gap:12px;margin-top:16px}
+.pay i{flex:1;height:16px;border-radius:8px;background:var(--bg);position:relative;overflow:hidden}
+.pay i::after{content:"";position:absolute;inset:0 auto 0 0;width:0;background:var(--tq);border-radius:8px;transition:width 1.6s cubic-bezier(.2,.7,.2,1) .4s}
+.rolK.on .pay i::after{width:var(--p)}
+.rolK:nth-child(2) .pay i::after{background:var(--nv)}.rolK.uyarK .pay i::after{background:var(--bad)}
+.pay em{font:800 30px Montserrat;font-style:normal;color:var(--nv);width:80px;text-align:right}
+.rolOk{display:flex;align-items:center;gap:14px;margin-top:22px;font:700 18px Inter;color:var(--mut)}
+.rolOk i{flex:1;height:4px;background:linear-gradient(90deg,var(--tq),var(--nv),var(--bad));border-radius:2px}
+/* ajan (kar topları) */
+.kTop{transition:transform 1.4s cubic-bezier(.4,0,.2,1),opacity .8s}
+.kTop .don{transform-box:fill-box;transform-origin:center}
+.kTop.yuvarla .don{animation:don 1.4s linear}
+@keyframes don{to{transform:rotate(720deg)}}
+.cubuk{fill:var(--tq)}
+.ajanMesaj{position:absolute;left:300px;top:22px;width:700px}
+#ajan .rapor{top:22px;width:390px}
+/* sorular */
+.soruIc{position:absolute;inset:0 0 86px;display:grid;place-content:center;text-align:center}
+.soruIsaret{width:190px;height:190px;border-radius:50%;background:var(--tq);color:#fff;font:800 120px/190px Montserrat;margin:0 auto 26px;animation:pop .8s both, yuzer 3s ease-in-out 1s infinite}
+.soruIc h2{font:800 96px Montserrat;color:var(--nv);margin:0}
+.soruIc p{font-size:28px;color:var(--mut);margin:12px 0 0}
+/* son oylama balonları */
+#son{padding:0}
+.balonlar{position:absolute;inset:0 0 86px}
+.balon{position:absolute;border-radius:50%;display:grid;place-items:center;text-align:center;padding:16px;color:#fff;font-family:Montserrat;font-weight:800;line-height:1.15;transform:translate(-50%,-50%);transition:left 1.4s cubic-bezier(.3,.7,.2,1),top 1.4s cubic-bezier(.3,.7,.2,1),width 1.2s,height 1.2s,font-size 1.2s;box-shadow:0 14px 40px rgba(14,37,81,.18)}
+.balon .ic{animation:yuzer 3.4s ease-in-out infinite}
+.balon small{display:block;font:600 .55em Inter;opacity:.85;margin-top:6px}
+/* teşekkür iletişim */
+.iletisim{display:flex;gap:26px;margin-top:22px;font-size:22px;color:var(--ink)}
+.iletisim b{color:var(--tq2);margin-right:6px}
+/* yol akışkan */
+.karmasik.akar{stroke-dasharray:14 12;animation:akan 1.1s linear infinite}
+.sadeY.akar{stroke-dasharray:22 14;animation:akan .9s linear infinite}
+
+/* etik: üç kapı */
+.kapi3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.kapiK{border-radius:18px;padding:22px 26px;background:#fff;border:2px solid var(--tq);border-top-width:10px;min-height:330px}
+.kapiK:nth-child(2){border-color:var(--nv)}.kapiK:nth-child(3){border-color:var(--amb)}
+.kNo{width:50px;height:50px;border-radius:50%;background:var(--tq);color:#fff;display:grid;place-items:center;font:800 24px Montserrat;margin-bottom:12px}
+.kapiK:nth-child(2) .kNo{background:var(--nv)}.kapiK:nth-child(3) .kNo{background:var(--amb)}
+.kapiK h4{margin:0 0 12px;font:800 28px/1.15 Montserrat;color:var(--nv)}
+.kapiK ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.kapiK li{font-size:20px;line-height:1.35;padding-left:24px;position:relative}
+.kapiK li::before{content:"";position:absolute;left:2px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--line)}
+.kapiK b{color:var(--nv)}
+.kapiAkis{display:flex;align-items:center;gap:12px;margin-top:24px;font:700 20px Montserrat;color:var(--nv)}
+.kapiAkis i{flex:1;height:4px;border-radius:2px;background:repeating-linear-gradient(90deg,var(--tq) 0 12px,transparent 12px 22px);background-size:44px 4px;animation:serit 1s linear infinite}
+@keyframes serit{to{background-position:44px 0}}
+.kapiAkis .ok{color:var(--ok)}
+/* ileri eğitim */
+.ileriG{display:grid;grid-template-columns:1fr 420px;gap:50px;align-items:center;height:100%}
+.ileriL{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ileriL .kart{animation:yuk .7s both}
+.ileriL .kart:nth-child(2){animation-delay:.1s}.ileriL .kart:nth-child(3){animation-delay:.2s}.ileriL .kart:nth-child(4){animation-delay:.3s}.ileriL .kart:nth-child(5){animation-delay:.4s}
+.ileriLogo{text-align:center}
+.ileriLogo img{width:300px;animation:pop .9s both}
+.ileriLogo span{display:block;margin-top:16px;font-size:20px;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="sahne">
+
+<!-- ================= KAPAK ================= -->
+<section class="s" id="kapak" data-id="kapak">
+  <div class="logoBant"><img src="logolar/aydin-mem.png" alt="Aydın İl Millî Eğitim Müdürlüğü"><i></i><img src="logolar/arge.png" alt="Aydın İl MEM ARGE"><i></i><img class="gen" src="logolar/yenilikci.png" alt="Aydın Yenilikçi Öğrenme Toplulukları"></div>
+  <svg class="ag" viewBox="60 60 680 540" preserveAspectRatio="none" id="agSvg" aria-hidden="true"></svg>
+  <div class="baslik">
+    <div class="et">Çevrim içi eğitim</div>
+    <h1>Öğretmenler İçin<br><em>Yapay Zekâ</em> Akademisi</h1>
+    <div class="alt1">Algoritmadan ajanlara: yapay zekâ nasıl çalışır, derste neler yapılabilir?</div>
+    <div class="alt2" id="kTarih"></div>
+    <div class="sunan"><img src="logolar/asim.png" alt=""><div><b>Orhan Bayraktar</b><span>Müdür Yardımcısı · Nazilli Asımın Nesli Anadolu İmam Hatip Lisesi</span></div></div>
+  </div>
+  <div class="katil"><b>Sunumu takip edin</b><div class="qr" id="qrKapak"></div><div class="url" id="urlKapak"></div><span class="kisi"><span id="kisiKapak">0</span>&nbsp;katılımcı</span><small>Telefonunuzun kamerasıyla okutun.<br>Oylamalar sırası gelince açılır.</small></div>
+</section>
+
+<!-- ================= 1. ALGORİTMA ================= -->
+<section class="s asamaK" id="a1" data-id="a1" data-asama="1" data-ank="Annem bugün çok … · Sabah yoklaması · Turing ve Cahit Arf" data-alt="Bir işi sırası belli, açık adımlarla çözmek"></section>
+
+<section class="s" id="annem" data-id="annem">
+  <div class="sb"><div class="et">1. Bölüm · Algoritma · Oylama</div><h2>“Annem bugün çok …”</h2><div class="alt">Cümleyi telefonunuzdan tek kelimeyle tamamlayın.</div></div>
+  <div class="mini"><div class="qr"></div><div><b>Sunumu takip edin</b><span data-say="annem">0</span> yanıt</div></div>
+  <div class="gv">
+    <div class="bulutK" id="annemBulut"><div class="bulut" data-sonuc="annem"></div></div>
+    <div class="secS" id="secS">
+      <svg class="secCiz" viewBox="0 0 1432 577" preserveAspectRatio="none"><path id="cizYuz" class="baglamYol" d=""/><path id="cizHed" class="baglamYol" d=""/></svg>
+      <div class="cumleS">Annem bugün çok <u>…</u></div>
+      <div class="resim yuz" id="rYuz"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="#FFE3B3" stroke="#0E2551" stroke-width="5"/><path d="M34 42 L52 50 M86 42 L68 50" stroke="#0E2551" stroke-width="6" stroke-linecap="round"/><circle cx="45" cy="60" r="6" fill="#0E2551"/><circle cx="75" cy="60" r="6" fill="#0E2551"/><path d="M40 92 Q60 74 80 92" fill="none" stroke="#0E2551" stroke-width="6" stroke-linecap="round"/></svg></div>
+      <div class="resim hed" id="rHed"><svg viewBox="0 0 120 120"><rect x="16" y="50" width="88" height="62" rx="6" fill="#13A09F" stroke="#0E2551" stroke-width="5"/><rect x="10" y="34" width="100" height="22" rx="5" fill="#13A09F" stroke="#0E2551" stroke-width="5"/><rect x="52" y="34" width="16" height="78" fill="#E9A23B"/><path d="M60 34 C 40 6 22 20 40 34 M60 34 C 80 6 98 20 80 34" fill="none" stroke="#E9A23B" stroke-width="7" stroke-linecap="round"/></svg></div>
+      <div class="secList" id="secList"></div>
+      <div class="panel baglamMesaj" data-a="4"><small>Bağlam</small><b>Bağlam, tercihi değiştirir.</b> Dil modeli de sohbetin geri kalanına, belleğe ve tercihlerinize bakarak sıradaki kelimeyi seçer.</div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="lamba" data-id="lamba">
+  <div class="sb"><div class="et">1. Bölüm · Algoritma</div><h2>Sabah yoklaması: bir okul algoritması</h2><div class="alt">Algoritma: bir problemi çözmek için <b>sırası belli, açık adımlar</b>.</div></div>
+  <div class="gv lambaGv">
+    <div class="lambaSema"><svg viewBox="0 0 1100 580" id="lambaSvg">
+      <defs><marker id="uc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#13A09F"/></marker></defs>
+      <g class="fg" data-k="1">
+        <g class="fk bas"><rect x="0" y="40" width="200" height="70" rx="35"/><text x="100" y="75">Ders başladı</text></g>
+        <path class="fok" id="p1a" d="M200 75 H250"/>
+        <g class="fk"><rect x="252" y="42" width="180" height="66" rx="14"/><text x="342" y="75">Yoklama al</text></g>
+        <path class="fok" id="p1b" d="M432 75 H478"/>
+        <g class="fk"><polygon points="610,10 740,75 610,140 480,75"/><text x="610" y="75" style="font-size:21px">Gelmeyen var mı?</text></g>
+      </g>
+      <g class="fg" data-k="2">
+        <path class="fok" id="p2" d="M740 75 H850"/><text class="fet h" x="760" y="62">Hayır</text>
+        <g class="fk son"><rect x="852" y="40" width="240" height="70" rx="35"/><text x="972" y="75">Derse başla ✓</text></g>
+      </g>
+      <g class="fg" data-k="3">
+        <path class="fok" id="p3" d="M610 140 V200"/><text class="fet" x="622" y="178">Evet</text>
+        <g class="fk"><polygon points="610,202 750,272 610,342 470,272"/><text x="610" y="262" style="font-size:20px">İzin ya da rapor</text><text x="610" y="288" style="font-size:20px">bilgisi var mı?</text></g>
+      </g>
+      <g class="fg" data-k="4">
+        <path class="fok" id="p4" d="M750 272 H850"/><text class="fet" x="764" y="258">Evet</text>
+        <g class="fk"><rect x="852" y="240" width="240" height="66" rx="14"/><text x="972" y="273">Deftere “izinli”</text></g>
+        <path class="fok" id="p4b" d="M972 240 V112"/>
+      </g>
+      <g class="fg" data-k="5">
+        <path class="fok" id="p5" d="M610 342 V398"/><text class="fet h" x="622" y="376">Hayır</text>
+        <g class="fk"><rect x="490" y="400" width="240" height="66" rx="14"/><text x="610" y="433">İdareye haber ver</text></g>
+        <path class="fok" id="p5b" d="M730 433 H790"/>
+        <g class="fk"><rect x="792" y="400" width="190" height="66" rx="14"/><text x="887" y="433">Veli aranır</text></g>
+        <path class="fok" id="p5c" d="M887 466 V500 H700 V512"/>
+        <g class="fk son"><rect x="540" y="514" width="320" height="62" rx="31"/><text x="700" y="545">Devamsızlık işlenir</text></g>
+      </g>
+      <circle id="lnok" r="13" fill="#E9A23B" stroke="#fff" stroke-width="4" cx="-50" cy="-50"/>
+    </svg></div>
+    <div class="kisiler">
+      <div class="kisiK"><img class="foto" src="foto/turing.jpg" alt="Alan Turing"><div><b>Alan Turing</b><em>1912 – 1954</em><span>“Makineler düşünebilir mi?”</span><small>Computing Machinery and Intelligence, <i>Mind</i>, 1950</small></div></div>
+      <div class="kisiK"><img class="foto" src="foto/arf.jpg" alt="Cahit Arf"><div><b>Cahit Arf</b><em>1910 – 1997</em><span>“Makine düşünebilir mi ve nasıl düşünebilir?”</span><small>Atatürk Üniversitesi halk konferansı, Erzurum, 1959</small></div></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================= 2. İSTEM VE TOKEN ================= -->
+<section class="s asamaK" id="a2" data-id="a2" data-asama="2" data-ank="İstem · Token · Bana bir ev çiz · Bağlam penceresi" data-alt="Yapay zekâya ne söylüyoruz, o neyi okuyor?"></section>
+
+<section class="s" id="istem" data-id="istem">
+  <div class="sb"><div class="et">2. Bölüm · İstem ve token</div><h2>İstem: ne istediğimizi anlatan metin</h2><div class="alt">Aynı araçta bile zayıf istemle güçlü istem arasında fark büyüktür.</div></div>
+  <div class="gv">
+    <div class="istem2">
+      <div class="z"><h4>Zayıf istem</h4><div class="kod">Bana bir 2204 projesi yaz.</div><div class="sonuc">Sonuç: kimin, hangi alanda, hangi düzeyde yapacağı belli olmayan genel bir taslak.</div></div>
+      <div class="g" data-a="1"><h4>Güçlü istem</h4><div class="kod"><span class="y">Sen TÜBİTAK 2204-A projelerinde danışmanlık yapmış bir Türkçe öğretmenisin.</span> 11. sınıf öğrencilerimle Türkçe ve İngilizcedeki yansıma kelimeler üzerine bir proje hazırlıyoruz. <span class="a">Önce 3 araştırma sorusu öner; her biri için yöntem ve iki aylık iş takvimi ver.</span> Tablo kullan, bir sayfayı geçme.</div><div class="sonuc">Sonuç: kendi öğrencinize ve konunuza göre, üzerinde çalışılabilir bir başlangıç.</div></div>
+    </div>
+    <div class="parca4" data-a="2"><span>Rol</span><em>+</em><span>Görev</span><em>+</em><span>Bağlam</span><em>+</em><span>Biçim</span><em style="margin-left:14px;font-size:22px;color:var(--mut);font-weight:600">Son bölümde “4D” olarak geri döneceğiz.</em></div>
+  </div>
+</section>
+
+<section class="s" id="token" data-id="token">
+  <div class="sb"><div class="et">2. Bölüm · İstem ve token</div><h2>Token: modelin okuduğu en küçük parça</h2><div class="alt">Model kelimeyi değil, parçaları okur ve yazar. Kullanım sınırları da token ile ölçülür.</div></div>
+  <div class="gv">
+    <div class="soruS">Soru: <b>Türkçe neden daha çok token harcar?</b></div>
+    <div class="tsatirK"><span class="dil">Türkçe</span><div class="tsatir" id="tTR"></div><span class="sayac" id="sTR"></span></div>
+    <div class="tsatirK" data-a="2"><span class="dil">İngilizce</span><div class="tsatir bol" id="tEN"></div><span class="sayac" id="sEN" style="opacity:1"></span></div>
+    <div class="tokbilgi" data-a="2">
+      <div class="kart" style="border-left-color:var(--amb)"><b>Cevap: Türkçe eklemelidir</b><span>Öğret·men·ler·imiz·le: kökün ardına ekler dizilir, model her eki ayrı parça sayar.</span></div>
+      <div class="kart"><b>Her model farklı böler</b><span>Buradaki bölme temsilîdir; araçların “token sayacı” ile denenebilir.</span></div>
+      <div class="kart"><b>Neden önemli?</b><span>Uzun belge, uzun sohbet = çok token = sınıra daha çabuk varılır.</span></div>
+    </div>
+  </div>
+</section>
+<section class="s" id="ev" data-id="ev">
+  <div class="sb"><div class="et">2. Bölüm · İstem ve token</div><h2>Bana bir ev çiz: tek istem mi, parça parça mı?</h2><div class="alt">Her yanıtın bir token bütçesi var. İşi parçalara bölünce her parçaya ayrı bütçe düşer.</div></div>
+  <div class="gv"><div class="evIki">
+    <div class="evYan"><h4>Tek istem</h4><div class="istemC">Bana bir ev çiz.<i>≈ 100 token</i></div>
+      <svg viewBox="0 0 400 300" class="evCiz"><path d="M90 140 L200 60 L310 140" fill="none" stroke="#0E2551" stroke-width="6" stroke-linejoin="round"/><rect x="110" y="140" width="180" height="130" fill="none" stroke="#0E2551" stroke-width="6"/><rect x="180" y="200" width="40" height="70" fill="none" stroke="#0E2551" stroke-width="5"/></svg>
+      <div class="evNot">Basit, genel bir ev.</div></div>
+    <div class="evYan cok"><h4>Parça parça</h4>
+      <div class="istemler"><div class="istemC" data-a="1">Bana bir duvar çiz.<i>≈ 100 token</i></div><div class="istemC" data-a="2">Bana bir pencere ve kapı çiz.<i>≈ 100 token</i></div><div class="istemC" data-a="3">Bana bir çatı ve baca çiz.<i>≈ 100 token</i></div></div>
+      <svg viewBox="0 0 400 300" class="evCiz" id="evDetay">
+        <g data-a="1"><rect x="90" y="130" width="220" height="140" fill="#F6DADA" stroke="#0E2551" stroke-width="5"/>
+          <path d="M90 158 H310 M90 186 H310 M90 214 H310 M90 242 H310 M130 130 V158 M190 130 V158 M250 130 V158 M110 158 V186 M170 158 V186 M230 158 V186 M290 158 V186 M130 186 V214 M190 186 V214 M250 186 V214 M110 214 V242 M170 214 V242 M230 214 V242 M290 214 V242 M130 242 V270 M250 242 V270" stroke="#C9A0A0" stroke-width="2"/></g>
+        <g data-a="2"><rect x="115" y="160" width="60" height="50" fill="#DCEFFB" stroke="#0E2551" stroke-width="4"/><path d="M145 160 V210 M115 185 H175" stroke="#0E2551" stroke-width="3"/><rect x="225" y="160" width="60" height="50" fill="#DCEFFB" stroke="#0E2551" stroke-width="4"/><path d="M255 160 V210 M225 185 H285" stroke="#0E2551" stroke-width="3"/>
+          <rect x="178" y="200" width="44" height="70" rx="4" fill="#13A09F" stroke="#0E2551" stroke-width="4"/><circle cx="212" cy="238" r="4" fill="#E9A23B"/></g>
+        <g data-a="3"><path d="M70 132 L200 50 L330 132 Z" fill="#0E2551"/><path d="M95 120 L200 62 L305 120" fill="none" stroke="#1B3A78" stroke-width="4"/><rect x="250" y="64" width="26" height="46" fill="#7A3B2E" stroke="#0E2551" stroke-width="3"/>
+          <circle class="duman" cx="263" cy="52" r="8" fill="#C8D0DB"/><circle class="duman d2" cx="272" cy="36" r="10" fill="#DCE2EC"/></g>
+      </svg>
+      <div class="evNot" data-a="3">Toplam ≈ 300 token: daha ayrıntılı, daha kaliteli ev.</div></div>
+  </div>
+  <div class="evDip" data-a="3">Sayılar temsilîdir. Ders planı, proje, sunum gibi büyük işlerde de aynısı geçerli: işi bölümlere ayırıp tek tek isteyin.</div></div>
+</section>
+
+<section class="s" id="pencere" data-id="pencere">
+  <div class="sb"><div class="et">2. Bölüm · İstem ve token</div><h2>Bağlam penceresi: modelin “evi”</h2><div class="alt">Model bir sohbette yalnızca bu eve sığan token'ları aynı anda görür. Sizin yazdıklarınız da, onun yazdıkları da bu evde yer kaplar.</div></div>
+  <div class="gv"><div class="evS">
+    <div class="ev"><div class="cati"><b>Bağlam penceresi</b></div><div class="govde" id="evIc"></div><div class="doluluk" id="evDol">0 / 48</div></div>
+    <div class="oneri">
+      <div class="panel" data-a="2"><small>Ev dolunca: sohbet sıkıştırılır</small>Eski konuşmalar kısa bir <b>özete</b> dönüştürülür ve yeni gelenlere yer açılır. Bu sıkıştırmada <b>önemli ayrıntılar kaçabilir</b>: baştaki kuralınız gibi.</div>
+      <div class="kart" data-a="3"><b>Önemli kuralı tekrar yazın</b><span>“Hatırlatma: öğrenci adı kullanma, 300 kelimeyi geçme.”</span></div>
+      <div class="kart" data-a="3"><b>Konu değişince yeni sohbet</b><span>Ev boşalır, model dağılmaz.</span></div>
+      <div class="kart" data-a="3"><b>Uzun belgeyi parça parça verin</b><span>Bölüm bölüm özetletip sonra birleştirin.</span></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ================= 3. YZ NASIL YANIT VERİR ================= -->
+<section class="s asamaK" id="a3" data-id="a3" data-asama="3" data-ank="Geçmiş sohbet · Bellek · Tercihler · İnternet · Eğitilmiş model" data-alt="Enter'a bastığınızda arka planda neler oluyor?"></section>
+
+<section class="s" id="akis" data-id="akis">
+  <div class="sb"><div class="et">3. Bölüm · YZ nasıl yanıt verir?</div><h2>Enter'a bastığınızda</h2></div>
+  <div class="gv">
+    <svg viewBox="0 0 1432 590" id="akisSvg">
+      <g id="akisYollar"></g>
+      <g class="kn ist" data-k="1"><rect x="0" y="0" width="330" height="96"/><text x="22" y="36">İsteminiz</text><text class="alt" x="22" y="68">“7. sınıfa kesirler etkinliği…”</text></g>
+      <g class="kn" data-k="2"><rect x="0" y="122" width="330" height="88"/><text x="22" y="154">Geçmiş sohbet</text><text class="alt" x="22" y="184">Bu sohbette konuştuklarınız</text></g>
+      <g class="kn" data-k="3"><rect x="0" y="236" width="330" height="88"/><text x="22" y="268">Bellek</text><text class="alt" x="22" y="298">“Türkçe öğretmeni, Nazilli”</text></g>
+      <g class="kn" data-k="4"><rect x="0" y="350" width="330" height="88"/><text x="22" y="382">Kullanıcı tercihleri</text><text class="alt" x="22" y="412">“Kısa yaz, tablo kullan”</text></g>
+      <g class="kn" data-k="5"><rect x="0" y="464" width="330" height="96"/><text x="22" y="498">İnternet ve dosyalar</text><text class="alt" x="22" y="530">Arama, Drive, yüklenen belge</text></g>
+      <g class="bagK"><rect x="520" y="150" width="300" height="290" rx="18"/><text x="670" y="196" text-anchor="middle" style="font:800 24px Montserrat;fill:#0E2551">Bağlam penceresi</text><text x="670" y="226" text-anchor="middle" style="font:500 17px Inter;fill:#5B6B82">hepsi token olarak burada</text><g id="bagTok"></g></g>
+      <g class="modelK"><circle cx="1010" cy="295" r="108"/><text x="1010" y="280">Eğitilmiş</text><text x="1010" y="310">model</text><text x="1010" y="345" style="font:500 15px Inter;fill:#BFD0EA">önceden öğrendikleri</text></g>
+      <g class="yanitK"><rect x="1172" y="150" width="260" height="290" rx="18"/><text x="1302" y="134" text-anchor="middle" style="font:800 22px Montserrat;fill:#2E9E5B">Yanıt</text><foreignObject x="1176" y="154" width="252" height="282"><div xmlns="http://www.w3.org/1999/xhtml" id="yanitYazi"></div></foreignObject></g>
+      <g id="akisNok"></g>
+    </svg>
+  </div>
+</section>
+
+<section class="s" id="uretim" data-id="uretim">
+  <div class="sb"><div class="et">3. Bölüm · YZ nasıl yanıt verir?</div><h2>Yanıt kelime kelime üretilir</h2><div class="alt">Her adımda model olası devamları puanlar, birini seçer ve yeniden başlar.</div></div>
+  <div class="gv"><div class="uret">
+    <div><div class="cm" id="uCumle"></div>
+      <div class="panel uyar" data-a="3"><small>Akıcı dil ≠ doğru bilgi</small>Cümle emin ve akıcı; ama model <b>en olası</b> adı ve yılı yan yana koydu. Böyle bir makale <b>hiç olmayabilir</b>. Bilgi, sayı ve kaynak isteyin; künyeyi ve DOI'yi açıp kontrol edin.</div></div>
+    <div class="aday"><h4>Olası devamlar <span style="text-transform:none;letter-spacing:0;font-weight:500">(temsilî)</span></h4><div id="uAday"></div></div>
+  </div></div>
+</section>
+
+<!-- ================= 4. NELER YAPILABİLİR ================= -->
+<section class="s asamaK" id="a4" data-id="a4" data-asama="4" data-ank="Alanyazın · YZ'nin üç rolü · Hangi araç? · Ücretsiz ve ücretli" data-alt="Araştırmalar ne diyor, sınıfta nerede durur?"></section>
+<section class="s" id="alanyazin" data-id="alanyazin">
+  <div class="sb"><div class="et">4. Bölüm · YZ'nin eğitimde kullanımı</div><h2>Alanyazında YZ'nin eğitimde kullanım alanları</h2></div>
+  <div class="gv">
+    <div class="alanG">
+      <div class="kart"><i>1</i><b>Bireyselleştirilmiş eğitim planı</b><span>Öğrencinin düzeyine ve hızına göre uyarlanan içerik ve yol</span></div>
+      <div class="kart"><i>2</i><b>Anında geri bildirim</b><span>Ödev, yazı ve çözümlere beklemeden açıklayıcı dönüt</span></div>
+      <div class="kart"><i>3</i><b>Akıllı öğretim sistemleri</b><span>Öğrenciyle adım adım çalışan sanal öğretici</span></div>
+      <div class="kart"><i>4</i><b>Ölçme ve değerlendirme</b><span>Soru üretme, otomatik puanlama, rubrikle değerlendirme</span></div>
+      <div class="kart"><i>5</i><b>Erken uyarı ve öğrenci profili</b><span>Verilerden başarı ve devam riskini önceden görmek</span></div>
+      <div class="kart"><i>6</i><b>Öğretmenin iş yükü</b><span>Planlama, materyal ve yazışmalarda zaman kazanmak</span></div>
+    </div>
+    <div class="kaynakN" data-a="1">Kaynak: Zawacki-Richter, O., Marín, V. I., Bond, M. ve Gouverneur, F. (2019). Systematic review of research on artificial intelligence applications in higher education. <i>International Journal of Educational Technology in Higher Education, 16</i>, 39. Dört ana alan: profilleme ve tahmin; değerlendirme; uyarlanabilir sistemler ve kişiselleştirme; akıllı öğretim sistemleri.</div>
+  </div>
+</section>
+<section class="s" id="roller" data-id="roller">
+  <div class="sb"><div class="et">4. Bölüm · YZ'nin eğitimde kullanımı</div><h2>Yapay zekânın eğitimdeki üç rolü</h2><div class="alt">Bursa Eğitim Kongresi'nde sunduğumuz çalışma: YÖKTEZ'de 2022–2026 arası 188 lisansüstü tez</div></div>
+  <div class="gv">
+    <div class="rol3">
+      <div class="rolK" data-a="1"><div class="rolNo">1</div><b>Öğretmeni destekleyen YZ</b><span>Ölçme, planlama, sınıf yönetimi, karar desteği.</span><div class="pay"><i style="--p:28%"></i><em>%28</em></div></div>
+      <div class="rolK" data-a="2"><div class="rolNo">2</div><b>Öğrenme ortamını zenginleştiren YZ</b><span>Sohbet robotu, bireyselleştirilmiş öğrenme, oyun ve simülasyon.</span><div class="pay"><i style="--p:61%"></i><em>%61</em></div></div>
+      <div class="rolK uyarK" data-a="3"><div class="rolNo">3</div><b>Öğretmenin yerini alan YZ</b><span>Sanal ve robot öğretmen, otonom öğretim sistemleri.</span><div class="pay"><i style="--p:11%"></i><em>%11</em></div></div>
+    </div>
+    <div class="rolOk"><span>Destek</span><i></i><span>Genişleme</span><i></i><span>Yerinden etme</span><b style="margin-left:14px;color:var(--nv)">Christensen (1997), yıkıcı inovasyon</b></div>
+    <div class="kaynakN">Kaynak: Bayraktar, O. ve Aras, B. (2026). Eğitimde yapay zekâ kullanımının kavramsal bir sınıflandırması: Öğretmene destek, öğrenme ortamı zenginleştirme ve öğretmen yerine geçme. <i>Bursa Eğitim Kongresi (BEK'2026)</i>, 28–29 Nisan 2026, Bursa. Yüzdeler 949 kodlama üzerinden.</div>
+  </div>
+</section>
+
+<section class="s" id="neler" data-id="neler">
+  <div class="sb"><div class="et">4. Bölüm · YZ'nin eğitimde kullanımı</div><h2>Öğretmen için neler?</h2></div>
+  <div class="gv">
+    <div class="neler">
+      <div class="kart"><i>1</i><b>Ders planı, etkinlik</b><span>Süre, düzey, sınıf mevcuduna göre</span></div>
+      <div class="kart"><i>2</i><b>Soru ve rubrik</b><span>Kazanıma uygun, cevap anahtarıyla</span></div>
+      <div class="kart"><i>3</i><b>Çalışma yaprağı</b><span>Farklı düzeylere göre üç sürüm</span></div>
+      <div class="kart"><i>4</i><b>Görsel ve afiş</b><span>Okul etkinlikleri, sınıf panosu</span></div>
+      <div class="kart"><i>5</i><b>Sunum</b><span>Bu sunum gibi canlı ve etkileşimli</span></div>
+      <div class="kart"><i>6</i><b>Veri ve grafik</b><span>Sınav sonuçlarını analiz, grafik</span></div>
+      <div class="kart"><i>7</i><b>Küçük uygulama, oyun</b><span>Kod bilmeden, tarif ederek</span></div>
+      <div class="kart"><i>8</i><b>Yazışma ve rapor</b><span>Duyuru, tutanak, rapor taslağı</span></div>
+    </div>
+    <div class="panel" data-a="1" style="margin-top:26px"><small>İnsan döngüde</small>Yapay zekâ <b>taslağı</b> üretir; doğrulayan, düzelten ve son kararı veren öğretmendir. Öğrenci adı, numarası, notu gibi kişisel veriler yazılmaz.</div>
+  </div>
+</section>
+
+<section class="s" id="arac" data-id="arac">
+  <div class="sb"><div class="et">4. Bölüm · YZ'nin eğitimde kullanımı · Oylama</div><h2>En çok hangi aracı kullanıyorsunuz?</h2><div class="alt">Telefonunuzdan seçin; sonuçlar canlı.</div></div>
+  <div class="mini"><div class="qr"></div><div><b>Sunumu takip edin</b><span data-say="arac">0</span> yanıt</div></div>
+  <div class="gv"><div class="oy" data-sonuc="arac"></div></div>
+</section>
+
+<section class="s" id="ucret" data-id="ucret">
+  <div class="sb"><div class="et">4. Bölüm · YZ'nin eğitimde kullanımı</div><h2>Ücretsiz mi, ücretli mi?</h2></div>
+  <div class="gv">
+    <div class="plan2">
+      <div class="ucretsiz"><h4>Ücretsiz <small>0 ₺</small></h4><ul>
+        <li>Günlük ya da saatlik kullanım sınırı daha düşük</li>
+        <li>Çoğunlukla daha küçük, hızlı modeller</li>
+        <li>Sohbet, dosya okuma, temel görsel işler</li>
+        <li>Ajan, zamanlanmış görev, uzun araştırma gibi özellikler ya yok ya kısıtlı</li></ul></div>
+      <div class="ucretli"><h4>Ücretli <small>≈ 20 $ / ay</small></h4><ul>
+        <li>Birkaç kat daha fazla kullanım</li>
+        <li>En güçlü modeller, uzun belgeler</li>
+        <li>Derin araştırma, kod yazdırma, uygulama yapma</li>
+        <li>Ajanlar, zamanlanmış görevler, tarayıcı eklentisi, Drive ve e-posta bağlantıları</li></ul></div>
+    </div>
+    <div class="dipnot">ChatGPT Plus, Claude Pro ve Google AI Pro standart planları aylık yaklaşık 20 $ (ABD liste fiyatı, vergi hariç; Kasım 2026). Daha ucuz ara planlar da var. Türkiye fiyatları ve özellikler değişebilir.</div>
+    <div class="panel" data-a="1" style="margin-top:18px"><small>Öneri</small>Ücretsiz sürümle başlayın. Her gün sınıra takılıyor ya da ajan gibi özelliklere ihtiyaç duyuyorsanız ücretli plana geçin.</div>
+  </div>
+</section>
+
+<!-- ================= 5. AJANLAR VE UYGULAMALAR ================= -->
+<section class="s asamaK" id="a5" data-id="a5" data-asama="5" data-ank="Ana ajan ve alt ajanlar · Zamanlanmış görev · Tarayıcı eklentisi · 4D · Üç soru" data-alt="Sohbetten işe: yapay zekâya iş yaptırmak"></section>
+
+<section class="s" id="ajan" data-id="ajan">
+  <div class="sb"><div class="et">5. Bölüm · Ajanlar ve uygulamalar</div><h2>Kardan Adam: ana ajan, kar topları: alt ajanlar</h2><div class="alt">Ana ajan işi böler; her parçayı kendi gövdesinden kopardığı bir alt ajana verir.</div></div>
+  <div class="gv"><div class="karS" id="karS">
+    <svg viewBox="0 0 1432 577" id="karSvg">
+      <path d="M0 480 Q 360 440 720 475 T 1432 465 V577 H0 Z" fill="#fff"/>
+      <g id="usta" transform="translate(190,300)">
+        <circle class="kar" cy="110" r="84"/><circle class="kar" cy="0" r="62"/><circle class="kar" cy="-88" r="44"/>
+        <rect x="-38" y="-170" width="76" height="48" rx="6" fill="#0E2551"/><rect x="-54" y="-126" width="108" height="10" rx="5" fill="#0E2551"/>
+        <circle cx="-15" cy="-96" r="5" fill="#0E2551"/><circle cx="15" cy="-96" r="5" fill="#0E2551"/><path d="M0 -86 L38 -80 L0 -76 Z" fill="#E9A23B"/>
+        <path d="M-52 -44 Q 0 -26 52 -44 L 48 -32 Q 0 -14 -48 -32 Z" fill="#13A09F"/><rect x="18" y="-36" width="16" height="52" rx="5" fill="#13A09F"/>
+        <circle cy="-10" r="5" fill="#0E2551"/><circle cy="12" r="5" fill="#0E2551"/>
+        <path d="M58 0 L120 -40" stroke="#7A3B2E" stroke-width="6" stroke-linecap="round"/><path d="M-58 0 L-110 -30" stroke="#7A3B2E" stroke-width="6" stroke-linecap="round"/>
+        <text class="etiket" y="-186">Ana ajan (Claude)</text>
+      </g>
+      <g id="toplar"></g>
+    </svg>
+    <div class="gorevK" id="gorevK"><div class="panel" style="font-size:24px;padding:14px 22px"><small>Görev</small>“Okulumuz için bir Kış Şenliği planı hazırla.”</div></div>
+    <div class="planK" data-a="1"><b>Plan</b><span>1 Etkinlik fikirleri</span><span>2 Malzeme listesi</span><span>3 Veli duyurusu</span><span>4 Birleştir</span></div>
+    <div class="rapor" data-a="4"><div class="kart" style="border-left-color:var(--ok)"><b>Rapor: Kış Şenliği planı hazır ✓</b><span>6 etkinlik önerisi, malzeme listesi ve veli duyurusu taslağı tek dosyada.</span></div></div>
+    <div class="ajanMesaj" data-a="4"><div class="panel" style="font-size:22px;padding:12px 20px">Alt ajanlar <b>aynı anda</b> çalışır, her biri <b>temiz bir bağlamla</b> başlar; ana ajanın evi dolmaz.</div></div>
+    <div class="zincirA" id="ajanZincir"><div>Görev</div><div>Plan</div><div>Alt ajanlara dağıt</div><div>Aynı anda çalış</div><div>Birleştir, raporla</div></div>
+  </div></div>
+</section>
+
+<section class="s" id="zamanli" data-id="zamanli">
+  <div class="sb"><div class="et">5. Bölüm · Ajanlar ve uygulamalar</div><h2>Zamanlanmış görevler</h2><div class="alt">Görevi bir kez tarif edersiniz; saati gelince ajan kendiliğinden çalışır, sonucu size bırakır.</div></div>
+  <div class="gv">
+    <div class="hafta"><div class="gunler" id="hGun"></div><div class="simdiC" id="simdiC"></div></div>
+    <div class="panel" data-a="1" style="margin-top:18px;font-size:24px"><small>Karar sizde</small>Ajan taslak hazırlar, özet çıkarır, hatırlatır. Göndermek, silmek, resmî sisteme işlemek gibi adımları <b>siz onaylarsınız</b>.</div>
+  </div>
+</section>
+
+
+<section class="s" id="chrome" data-id="chrome">
+  <div class="sb"><div class="et">5. Bölüm · Ajanlar ve uygulamalar</div><h2>Tarayıcı eklentisi: zahmetli işi YZ’ye bırakmak</h2></div>
+  <div class="gv"><div class="chr">
+    <div class="tarayici" id="tarayici">
+      <div class="bar"><i></i><i></i><i></i><div class="adres">ornek-okul.k12.tr/etkinlik-formu</div><div class="ek">YZ</div></div>
+      <div class="ic"><h5>Etkinlik başvuru formu</h5>
+        <div class="alanF"><label>Etkinlik adı</label><div id="f1"></div></div>
+        <div class="alanF"><label>Tarih</label><div id="f2"></div></div>
+        <div class="alanF"><label>Katılan sınıflar</label><div id="f3"></div></div>
+        <span class="btnF" id="fGonder">Kaydet</span>
+      </div>
+      <div class="imlec" id="imlec"><svg viewBox="0 0 24 24"><path d="M3 2 L20 12 L12 13.5 L8.5 21 Z" fill="#0E2551" stroke="#fff" stroke-width="1.5"/></svg></div>
+      <div class="ajanD" id="ajanD">Ajan: <b>sayfayı okuyorum…</b></div>
+    </div>
+    <div style="display:grid;gap:16px;align-content:start">
+      <div class="kart" data-a="1"><b>Neler yapar?</b><span>Sayfayı okur, tıklar, formu doldurur, tabloları toplar, tekrarlı işleri sizin yerinize yürütür.</span></div>
+      <div class="kart" data-a="1"><b>Ne kazandırır?</b><span>Teknik ya da zahmetli adımları bilmeniz gerekmez; işi tarif etmeniz yeter.</span></div>
+      <div class="kart" data-a="2" style="border-left-color:var(--bad)"><b>Sınırlar</b><span>Resmî sistemlerde (e-Okul, MEBBİS, DYS) işlemi siz yaparsınız. Şifre ve kişisel veri yapay zekâya verilmez. Gönder ve sil adımlarında son onay sizindir.</span></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="s" id="yol" data-id="yol">
+  <div class="sb"><div class="et">5. Bölüm · Ajanlar ve uygulamalar</div><h2>Yanlış yolda ısrar etmeyin</h2><div class="alt">Bazen yapay zekâ baştaki yolda ısrar eder; her düzeltme işi biraz daha karmaşıklaştırır.</div></div>
+  <div class="gv">
+    <svg viewBox="0 0 1432 580" id="yolSvg">
+      <circle cx="80" cy="420" r="26" fill="#0E2551"/><text x="80" y="480" text-anchor="middle" style="font:700 20px Montserrat;fill:#0E2551">Başla</text>
+      <g transform="translate(1340,400)"><rect x="-4" y="-80" width="8" height="100" fill="#0E2551"/><path d="M4 -80 L64 -60 L4 -40 Z" fill="#2E9E5B"/><text y="60" text-anchor="middle" style="font:700 20px Montserrat;fill:#0E2551">Hedef</text></g>
+      <path id="karmasik" class="karmasik" d="M106 420 C 220 420 250 300 330 330 C 420 365 360 470 450 460 C 560 448 470 300 580 290 C 700 280 640 460 740 470 C 860 482 780 300 900 280 C 1000 262 1010 380 960 420 C 910 460 850 380 920 340 C 1000 296 1060 360 1050 420 C 1040 480 980 500 1000 430"/>
+      <text class="yama" x="330" y="300">yama 1</text><text class="yama" x="560" y="270">yama 2</text><text class="yama" x="880" y="256">yama 3</text><text class="yama" x="1010" y="520">… hâlâ olmadı</text>
+      <path id="sadeYol" class="sadeY" d="M106 420 C 500 420 900 420 1330 400"/>
+    </svg>
+    <div class="istemK" data-a="1"><div class="kod"><span class="y">Dur. Bu yoldan devam etme.</span> Amacı yeniden düşün ve bu işi yapmanın <span class="a">daha basit bir yolunu</span> öner. Kod yazmadan önce planını göster.</div></div>
+  </div>
+</section>
+
+<section class="s" id="dort" data-id="dort">
+  <div class="sb"><div class="et">5. Bölüm · Ajanlar ve uygulamalar</div><h2>4D ile kendi dersiniz için uygulama</h2><div class="alt">İsteminizi dört boyutla kurun; eksik boyut varsa yapay zekâya sordurun.</div></div>
+  <div class="gv">
+    <div class="d4">
+      <div class="kart" data-a="1"><div class="harf">Rol</div><span>Kim gibi düşünsün?</span><q>Sen 6. sınıf fen bilimleri öğretmenisin.</q></div>
+      <div class="kart" data-a="2"><div class="harf">Görev</div><span>Ne üretsin?</span><q>“Maddenin halleri” için eşleştirme oyunu yaz.</q></div>
+      <div class="kart" data-a="3"><div class="harf">Bağlam</div><span>Hangi koşullarda?</span><q>Fen Bilimleri 6. sınıf müfredatı, yıllık plandaki 3. ünite; akıllı tahta, 15 dakika.</q></div>
+      <div class="kart" data-a="4"><div class="harf">Biçim</div><span>Nasıl teslim etsin?</span><q>Tek HTML dosyası, büyük düğmeler, sonunda skor.</q></div>
+    </div>
+    <div class="birlesik" data-a="4"><div class="kod"><span class="y">Sen 6. sınıf fen bilimleri öğretmenisin.</span> “Maddenin halleri” konusu için bir eşleştirme oyunu yaz. <span class="a">Fen Bilimleri 6. sınıf müfredatına ve yıllık plandaki 3. üniteye uygun olsun; akıllı tahtada 15 dakikada oynanacak, kişisel veri kullanma.</span> Tek HTML dosyası olsun, düğmeler büyük olsun, sonunda skor göstersin. <span class="y">Başlamadan önce eksik bilgileri bana sor ve planını göster.</span></div></div>
+  </div>
+</section>
+<section class="s" id="etik" data-id="etik">
+  <div class="sb"><div class="et">5. Bölüm · Ajanlar ve uygulamalar</div><h2>Yapmadan önce üç soru</h2><div class="alt">Her YZ uygulaması bu üç kapıdan geçmeli.</div></div>
+  <div class="gv">
+    <div class="kapi3">
+      <div class="kapiK" data-a="1"><div class="kNo">1</div><h4>Teknik olarak mümkün mü?</h4>
+        <ul><li><b>İşlevsel mi?</b> Gerçekten iş görüyor mu?</li><li><b>İhtiyaç var mı?</b> Hangi sorunu çözüyor?</li><li><b>Zaman kazandırıyor mu?</b> Öğrenciye ve ailenize zaman kalıyor mu?</li></ul></div>
+      <div class="kapiK" data-a="2"><div class="kNo">2</div><h4>Etik olarak doğru mu?</h4>
+        <ul><li>Öğrencinin adı, notu, fotoğrafı YZ'ye girmez.</li><li>YZ kullandığınızı açıkça söyleyin.</li><li>Son kararı öğretmen verir.</li><li>Öğrencilerle uygulamada okul YZ etik ekibi ve YAZEK.</li></ul></div>
+      <div class="kapiK" data-a="3"><div class="kNo">3</div><h4>Yasal olarak uygun mu?</h4>
+        <ul><li>KVKK: kişisel veri ve açık rıza.</li><li>Aracın kullanım koşulları ve yaş sınırı.</li><li>Telif: görsel, metin, müzik.</li><li><b>Sorumluluk sizde:</b> YZ yaptı demek yetmez.</li></ul></div>
+    </div>
+    <div class="kapiAkis" data-a="3"><span>Fikir</span><i></i><span>Teknik</span><i></i><span>Etik</span><i></i><span>Yasal</span><i></i><span class="ok">Uygula ✓</span></div>
+  </div>
+</section>
+
+<section class="s" id="sorular" data-id="sorular">
+  <div class="soruIc"><div class="soruIsaret">?</div><h2>Sorular</h2><p>Mikrofonunuzu açıp sorabilirsiniz.</p></div>
+</section>
+<section class="s" id="ileri" data-id="ileri">
+  <div class="sb"><div class="et">Sonraki adım</div><h2>İleri eğitim önerileri: YZ ile proje yazma</h2><div class="alt">Bu akşam öğrendiklerimizi projeye dönüştürmek için bir sonraki buluşma.</div></div>
+  <div class="gv"><div class="ileriG">
+    <div class="ileriL">
+      <div class="kart"><b>TEKNOFEST</b><span>Takım projesi, rapor ve sunum hazırlığı</span></div>
+      <div class="kart"><b>TÜBİTAK</b><span>2204, 4006, 4004–4007 başvuru metinleri</span></div>
+      <div class="kart"><b>MEB Robot</b><span>Proje fikri, kodlama ve tanıtım</span></div>
+      <div class="kart"><b>Erasmus+</b><span>KA1 ve KA2 başvuru formları</span></div>
+      <div class="kart"><b>eTwinning</b><span>Ortak bulma, proje planı, kalite etiketi</span></div>
+    </div>
+    <div class="ileriLogo"><img src="logolar/yenilikci.png" alt="Aydın Yenilikçi Öğrenme Toplulukları"><span>Aydın Yenilikçi Öğrenme Toplulukları ile devam ediyoruz.</span></div>
+  </div></div>
+</section>
+<section class="s" id="son" data-id="son">
+  <div class="balonlar" id="balonlar"></div>
+</section>
+
+<section class="s" id="tesekkur" data-id="tesekkur">
+  <div class="logoBant"><img src="logolar/aydin-mem.png" alt=""><i></i><img src="logolar/arge.png" alt=""><i></i><img class="gen" src="logolar/yenilikci.png" alt=""></div>
+  <div class="ic">
+    <div><h2>Teşekkürler</h2><p id="sunanYazi"></p>
+      <div class="iletisim"><span><b>Instagram</b> @orhanzaman.official</span><span><b>E-posta</b> orhanzaman@gmail.com</span></div>
+      <div class="beyan">Bu sunum ve canlı oylama sayfası Claude (yapay zekâ) ile hazırlandı; içerik sunucu tarafından kontrol edildi. Oylamalarda kişisel veri toplanmadı.</div></div>
+    <div style="text-align:center"><div class="qr" id="qrSon"></div><div style="font:700 20px Montserrat;color:var(--nv);margin-top:12px">Sunum sayfası telefonunuzda kalabilir</div></div>
+  </div>
+</section>
+
+<div id="serit"><div class="sol" id="seritSol"></div><div id="cizgi"></div><div class="sag"><span class="kisi"><span id="kisiSay">0</span>&nbsp;katılımcı</span><b id="sayfaNo">1 / 24</b></div></div>
+</div>
+
+<div id="buyukQR"><div><div>Sunumu takip edin</div><div class="qr" id="qrBuyuk"></div><div id="urlBuyuk" style="font:500 22px Inter"></div></div></div>
+<div id="giris"><b>Eğitmen girişi</b><div style="color:#5B6B82;margin:4px 0 8px">Telefonlardaki ekranı sunumla senkron tutmak için.</div><input id="gE" type="email" placeholder="E-posta"><input id="gS" type="password" placeholder="Şifre"><div style="display:flex;gap:8px;margin-top:6px"><button id="gBtn">Giriş</button><button class="ikinci" id="gKapat">Sadece göster</button></div><div id="gHata" style="color:#E5534B;margin-top:6px"></div></div>
+<div id="durumYazi"></div>
+
+<script src="lib/firebase-app-compat.js"></script>
+<script src="lib/firebase-auth-compat.js"></script>
+<script src="lib/firebase-database-compat.js"></script>
+<script src="lib/qrcode.min.js"></script>
+<script src="ayarlar.js"></script>
+<script src="slaytlar.js"></script>
+<script src="ortak.js"></script>
+<script src="sunum.js"></script>
+</body>
+</html>
