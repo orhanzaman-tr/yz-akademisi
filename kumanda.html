@@ -107,7 +107,7 @@ function basla(){
   Canli.durumDinle(d=>{cur={i:+d.i||0,s:+d.s||0};qr=!!d.qr;ciz()});
   Canli.tumCevaplarDinle(v=>{tum=v;yanCiz()});
     Object.keys(E).filter(e=>E[e].tur==="bulut").forEach(e=>Canli.gizliDinle(e,v=>{gizli[e]=v;yanCiz()}));
-  try{navigator.wakeLock&&navigator.wakeLock.request("screen")}catch(e){}
+  try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}
   if(Canli.deneme){$("ornek").hidden=false;$("ornek").onclick=()=>{const m=S[cur.i];if(!m.etk)return;const d=E[m.etk];for(let k=0;k<6;k++){const id="sim"+Math.random().toString(36).slice(2,8);if(d.tur==="pano"){Canli.simPano(m.etk,id,"Örnek: her gün 20 soru")}else if(d.tur==="bulut")Canli.simCevap(m.etk,id,["hedef","stres","umut","azim"][k%4]);else if(d.tur==="olcek")Canli.simCevap(m.etk,id,5+k%5);else if(d.tur==="yoklama")Canli.simCevap(m.etk,id,"101");else Canli.simCevap(m.etk,id,k%d.secenekler.length)}}}
 }
 if(Canli.deneme)basla();

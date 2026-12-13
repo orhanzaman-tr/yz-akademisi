@@ -304,8 +304,19 @@
       aktif.add(w);
       let sp = el._m.get(w); if (!sp) { sp = document.createElement("span"); sp.textContent = w; el.appendChild(sp); el._m.set(w, sp); }
       const min = 24, max = Math.max(44, Math.min(110, (el.clientWidth || 1400) / 9));
-      sp.style.fontSize = (min + (max - min) * Math.sqrt(n / mx)) + "px";
+      sp._fs = min + (max - min) * Math.sqrt(n / mx);
     });
+    // Sığdırma: kelimelerin toplam alanı kutuyu aşıyorsa hepsini orantılı küçült
+    const W = el.clientWidth - 80, H = el.clientHeight - 20;
+    let k = 1;
+    if (W > 0 && H > 0) {
+      const cv = bulutCiz._cv || (bulutCiz._cv = document.createElement("canvas").getContext("2d"));
+      let alan = 0;
+      liste.forEach(([w]) => { const fs = el._m.get(w)._fs; cv.font = "800 " + fs + "px Montserrat, sans-serif"; alan += (cv.measureText(w).width + 26) * (fs + 10); });
+      const hedef = W * H * 0.62;
+      if (alan > hedef) k = Math.sqrt(hedef / alan);
+    }
+    liste.forEach(([w]) => { const sp = el._m.get(w); sp.style.fontSize = Math.max(12, sp._fs * k).toFixed(1) + "px"; });
     [...el._m.keys()].forEach(w => { if (!aktif.has(w)) { el._m.get(w).remove(); el._m.delete(w); } });
     if (etk === "annem") { sonListe = liste; if (secDurum >= 1) secCiz(); }
   }
@@ -313,8 +324,10 @@
   function secCiz() {
     const liste = sonListe.filter(x => x[0] !== "kızgın" && x[0] !== "mutlu").slice(0, 6).map(x => [x[0], x[1]]);
     const enAz = liste.length ? liste[liste.length - 1][1] : 1;
-    liste.splice(Math.min(2, liste.length), 0, ["kızgın", enAz]);
-    liste.splice(Math.min(4, liste.length), 0, ["mutlu", enAz]);
+    // Öğretmenler yazdıysa gerçek sayısıyla, yazmadıysa en düşük oyla eklenir
+    const gercek = w => { const x = sonListe.find(y => y[0] === w); return x ? x[1] : 0; };
+    liste.splice(Math.min(2, liste.length), 0, ["kızgın", gercek("kızgın") || enAz]);
+    liste.splice(Math.min(4, liste.length), 0, ["mutlu", gercek("mutlu") || enAz]);
     const hedef = secDurum === 2 ? "kızgın" : secDurum >= 3 ? "mutlu" : null;
     if (hedef) { // bağlam olasılıkları değiştirir: hedef kelime %60'a çıkar, diğerleri kalan %40'ı paylaşır
       const digerTop = liste.filter(x => x[0] !== hedef).reduce((a, x) => a + x[1], 0) || 1;
@@ -322,7 +335,7 @@
     }
     const ust = Math.max(...liste.map(x => x[1])), top = liste.reduce((a, x) => a + x[1], 0);
     const el = $("secList");
-    el.innerHTML = liste.map(([w, n]) => `<div class="r ${w === hedef ? "sec" : ""}" data-w="${esc(w)}"><span>${esc(w)}</span><div class="tr"><div class="f"></div></div><span class="v">%${Math.round(n / top * 100)}</span></div>`).join("");
+    el.innerHTML = liste.map(([w, n]) => `<div class="r ${w === hedef ? "sec" : ""}" data-w="${esc(w)}"><span${w.length > 12 ? ` style="font-size:${Math.max(15, Math.round(26 * 12 / w.length))}px"` : ""}>${esc(w)}</span><div class="tr"><div class="f"></div></div><span class="v">%${Math.round(n / top * 100)}</span></div>`).join("");
     el.classList.toggle("odak", !!hedef);
     requestAnimationFrame(() => requestAnimationFrame(() => el.querySelectorAll(".f").forEach((f, i) => f.style.width = (liste[i][1] / ust * 100) + "%")));
     // çizgiler: resim → cümle sonu → kelime
@@ -345,12 +358,14 @@
     const yer = [[.5, .5], [.2, .3], [.8, .32], [.22, .74], [.78, .72]];
     sira.forEach((i, r) => {
       const b = el.children[i], n = say[i] || 0;
-      if (!top || !n) { b.style.width = b.style.height = "0px"; b.style.fontSize = "0px"; return; }
+      if (!top || !n) { b.style.width = b.style.height = "0px"; b.style.fontSize = "0px"; b.style.visibility = "hidden"; return; }
+      b.style.visibility = "";
       const cap = (r === 0 ? 340 : 170) + 150 * Math.sqrt(n / mx) * (r === 0 ? .3 : 1);
       b.style.left = yer[r][0] * W + "px"; b.style.top = yer[r][1] * H + "px";
       b.style.width = b.style.height = cap + "px"; b.style.fontSize = (r === 0 ? 34 : 22) + "px";
       b.querySelector("small").textContent = "%" + Math.round(n / top * 100);
     });
+    const bos = $("balonBos"); if (bos) bos.style.display = top ? "none" : "";
   }
   function hepsiniCiz() {
     balonCiz(tum.son || {});
